@@ -190,6 +190,7 @@ img{display:block;width:100%;object-fit:cover}
       <div class="field"><label>Your Name *</label><input type="text" id="nameInp" maxlength="30" placeholder="e.g. Rahul"></div>
       <div class="field"><label>Phone (optional)</label><input type="tel" id="phoneInp" maxlength="10" placeholder="10-digit number"></div>
       <div class="field"><label>Special Instructions</label><textarea id="notesInp" maxlength="200" placeholder="Less spicy..."></textarea></div>
+      <div class="field"><label>Bill Payment</label><select id="paymentMethod" style="width:100%;padding:12px;border:1px solid #eee4db;border-radius:10px;background:#fff;font:inherit"><option value="Cash">Pay at Counter (Cash)</option><option value="UPI">Pay by UPI</option></select><small id="paymentHint" style="display:block;color:#777;margin-top:6px">Payment counter par karein.</small></div>
       <div class="summary" id="summary"></div>
     </div>
     <div class="mfoot"><button class="btn-primary" id="placeBtn">✅ Place Order</button></div>
@@ -227,9 +228,12 @@ const app = initializeApp(firebaseConfig);
 
 // CRITICAL FIX: Force long-polling and disable persistence to prevent timeout and ensure real-time sync
 const db = getDatabase(app);
+let upiId = '';
+onValue(ref(db,'menu'), snap => { if(snap.exists()){ MENU = Object.entries(snap.val()).map(([id,m])=>({id,...m})).filter(m=>m.active!==false); const cats=[...new Set(MENU.map(m=>m.cat).filter(Boolean))]; CATS=['All',...cats]; if(!CATS.includes(activeCat)) activeCat='All'; renderCats(); renderMenu(); } });
+onValue(ref(db,'settings/payment/upiId'), snap => { upiId = snap.val() || ''; const hint=$('paymentHint'); if(hint) hint.textContent = upiId ? 'UPI ID: '+upiId+' — order ke baad UPI app khol sakte hain.' : 'UPI ID abhi admin ne set nahi ki hai; Cash option use karein.'; });
 
 /* ============ MENU ============ */
-const MENU = [
+let MENU = [
   {id:'b1',name:'Classic Burger',cat:'Burger',price:99,veg:true,desc:'Fresh bun, crispy patty.',img:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600',tag:'BESTSELLER'},
   {id:'b2',name:'Cheese Burst Burger',cat:'Burger',price:139,veg:true,desc:'Double cheese slice with patty.',img:'https://images.unsplash.com/photo-1550547660-d9450f859349?w=600'},
   {id:'b3',name:'Chicken Burger',cat:'Burger',price:169,veg:false,desc:'Crispy chicken fillet with mayo.',img:'https://images.unsplash.com/photo-1606755962773-d324e0a13086?w=600',tag:'NEW'},
@@ -243,7 +247,7 @@ const MENU = [
   {id:'d1',name:'Cold Coffee',cat:'Drinks',price:89,veg:true,desc:'Chilled creamy coffee.',img:'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600',tag:'POPULAR'},
   {id:'d2',name:'Chocolate Shake',cat:'Drinks',price:99,veg:true,desc:'Thick chocolate shake.',img:'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600'}
 ];
-const CATS = ['All','Burger','Pizza','Momos','Fries','Sandwich','Drinks'];
+let CATS = ['All','Burger','Pizza','Momos','Fries','Sandwich','Drinks'];
 const CAT_EMOJI = {'All':'🍽️','Burger':'🍔','Pizza':'🍕','Momos':'🥟','Fries':'🍟','Sandwich':'🥪','Drinks':'🥤'};
 const STATUS_FLOW = ['Placed','Accepted','Preparing','Ready','Served'];
 
@@ -355,6 +359,8 @@ async function placeOrder(){
   const amount = cart.reduce((s,c)=>s+c.price*c.qty,0);
   const itemsCount = cart.reduce((s,c)=>s+c.qty,0);
   const orderId = 'BB-'+Math.floor(1000+Math.random()*9000);
+  const paymentMethod = $('paymentMethod').value;
+  if(paymentMethod==='UPI' && !upiId){ toast('UPI payment abhi available nahi hai. Cash choose karein.','error'); return; }
 
   const orderData = {
     orderId: orderId,
@@ -365,6 +371,9 @@ async function placeOrder(){
     items: cart.map(c=>({name:c.name,price:c.price,qty:c.qty})),
     notes: $('notesInp').value.trim().slice(0,200),
     total: amount,
+    subtotal: amount,
+    paymentMethod,
+    paymentStatus: paymentMethod==='UPI' ? 'Pending' : 'Pay at Counter',
     itemCount: itemsCount,
     status: 'Placed',
     createdAt: serverTimestamp(),
@@ -402,6 +411,7 @@ async function placeOrder(){
     hideModal('checkoutBg');
 
     listenToOrder(orderRef.key);
+    if(paymentMethod==='UPI'){ const upiUrl='upi://pay?pa='+encodeURIComponent(upiId)+'&pn='+encodeURIComponent('BiteBliss')+'&am='+encodeURIComponent(amount.toFixed(2))+'&cu=INR&tn='+encodeURIComponent(orderId); window.location.href=upiUrl; }
     
   }catch(err){
     console.error("ORDER ERROR:", err);
