@@ -222,8 +222,11 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-// FIX: Long Polling force kiya hai taaki network block na ho
-const db = initializeFirestore(app, { experimentalForceLongPolling: true });
+// CRITICAL FIX: Force long polling and disable streams to prevent timeout in local dev / strict networks
+const db = initializeFirestore(app, { 
+  experimentalForceLongPolling: true,
+  useFetchStreams: false 
+});
 
 /* ============ MENU ============ */
 const MENU = [
@@ -377,7 +380,7 @@ async function placeOrder(){
     console.log("Attempting to save order to Firebase...");
     
     const timeoutPromise = new Promise((_, reject) => 
-      setTimeout(() => reject(new Error("Connection Timeout: Firebase se connect nahi ho pa raha.")), 10000)
+      setTimeout(() => reject(new Error("Connection Timeout: Firebase se connect nahi ho pa raha. Browser me AdBlocker/VPN band karein ya Firestore Database check karein.")), 10000)
     );
 
     const docRef = await Promise.race([
