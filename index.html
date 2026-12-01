@@ -208,8 +208,9 @@ img{display:block;width:100%;object-fit:cover}
 <div class="toasts" id="toasts"></div>
 
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
-import { initializeFirestore, collection, addDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+// UPDATED SDK version to 10.12.2 for stability
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeFirestore, collection, addDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBGbtY1EX3qsejsGYkMz0QTOjOiUMvX9bQ",
@@ -222,10 +223,12 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-// CRITICAL FIX: Force long polling and disable streams to prevent timeout in local dev / strict networks
+
+// CRITICAL FIX: Force long-polling and disable persistence to prevent timeout and ensure real-time sync
 const db = initializeFirestore(app, { 
   experimentalForceLongPolling: true,
-  useFetchStreams: false 
+  useFetchStreams: false,
+  persistence: false
 });
 
 /* ============ MENU ============ */
@@ -379,8 +382,9 @@ async function placeOrder(){
   try{
     console.log("Attempting to save order to Firebase...");
     
+    // Timeout logic to prevent infinite hanging
     const timeoutPromise = new Promise((_, reject) => 
-      setTimeout(() => reject(new Error("Connection Timeout: Firebase se connect nahi ho pa raha. Browser me AdBlocker/VPN band karein ya Firestore Database check karein.")), 10000)
+      setTimeout(() => reject(new Error("Connection Timeout: Firebase se connect nahi ho pa raha. Browser me AdBlocker/VPN band karein.")), 10000)
     );
 
     const docRef = await Promise.race([
