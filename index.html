@@ -80,7 +80,7 @@ img{display:block;width:100%;object-fit:cover}
 .total-row{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin-bottom:14px;font-size:14px}
 .total-row b{color:var(--orange-dark);font-size:22px;font-family:'Outfit',sans-serif}
 .btn-primary{width:100%;padding:14px;border-radius:10px;background:var(--orange);color:#fff;font-weight:800;font-size:14px}
-.btn-primary:disabled{opacity:.5}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
 .ci{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f0e9e2}
 .ci-info h4{font-size:13px;font-weight:700}
 .ci-info p{color:var(--orange-dark);font-size:12px;font-weight:800;margin-top:3px}
@@ -130,7 +130,7 @@ img{display:block;width:100%;object-fit:cover}
 .float-track{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--black);color:#fff;padding:12px 20px;border-radius:30px;font-weight:800;font-size:13px;z-index:150;box-shadow:0 8px 25px rgba(0,0,0,.3);cursor:pointer;display:flex;align-items:center;gap:8px}
 .float-track .dot{width:8px;height:8px;border-radius:50%;background:var(--orange);animation:pulse 1.5s infinite}
 .toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:500;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
-.toast{background:var(--black);color:#fff;padding:11px 18px;border-radius:10px;font-size:12px;font-weight:700;animation:toastIn .3s ease}
+.toast{background:var(--black);color:#fff;padding:11px 18px;border-radius:10px;font-size:12px;font-weight:700;animation:toastIn .3s ease;max-width:90vw;text-align:center}
 .toast.success{background:var(--green)} .toast.error{background:var(--red)}
 @keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 </style>
@@ -263,7 +263,7 @@ function toast(msg,type){
   el.className = 'toast '+(type||'');
   el.textContent = msg;
   $('toasts').appendChild(el);
-  setTimeout(()=>{el.style.transition='opacity .3s';el.style.opacity='0';setTimeout(()=>el.remove(),320)},2200);
+  setTimeout(()=>{el.style.transition='opacity .3s';el.style.opacity='0';setTimeout(()=>el.remove(),320)},3000);
 }
 
 /* ============ TABLE DETECT ============ */
@@ -336,7 +336,7 @@ function setOrderType(t){
   $('tblField').style.display = t==='Dine-in' ? '' : 'none';
 }
 
-/* ============ PLACE ORDER ============ */
+/* ============ PLACE ORDER (UPDATED WITH TIMEOUT) ============ */
 async function placeOrder(){
   const name = $('nameInp').value.trim();
   const phone = $('phoneInp').value.trim();
@@ -374,8 +374,21 @@ async function placeOrder(){
   $('placeBtn').textContent = '⏳ Placing order...';
 
   try{
-    const docRef = await addDoc(collection(db, "orders"), orderData);
+    console.log("Attempting to save order to Firebase...");
     
+    // 10-Second Timeout Logic
+    const timeoutPromise = new Promise((_, reject) => 
+      setTimeout(() => reject(new Error("Connection Timeout: Firebase se connect nahi ho pa raha. Apna internet check karein ya AdBlocker band karein.")), 10000)
+    );
+
+    // Race between Firebase and Timeout
+    const docRef = await Promise.race([
+      addDoc(collection(db, "orders"), orderData),
+      timeoutPromise
+    ]);
+    
+    console.log("Order successfully placed! ID:", docRef.id);
+
     saveJSON('bb_customer',{name,phone});
     saveJSON('bb_activeOrder',docRef.id);
     activeOrderId = docRef.id;
@@ -385,12 +398,11 @@ async function placeOrder(){
     $('notesInp').value = '';
     hideModal('checkoutBg');
 
-    // Start real-time tracking
     listenToOrder(docRef.id);
     
   }catch(err){
-    console.error(err);
-    toast('Order failed: '+err.message,'error');
+    console.error("ORDER ERROR:", err);
+    toast(err.message || 'Order failed. Please try again.', 'error');
   }finally{
     $('placeBtn').disabled = false;
     $('placeBtn').textContent = '✅ Place Order';
@@ -404,14 +416,12 @@ function listenToOrder(docId){
   unsubOrder = onSnapshot(doc(db, "orders", docId), (docSnap) => {
     if(!docSnap.exists()) return;
     const order = docSnap.data();
-    order.id = docId; // attach ID for rendering
+    order.id = docId;
     
-    // Initial render
     if(!$('successBg').classList.contains('show')){
       renderSuccessScreen(order);
       showModal('successBg');
     } else {
-      // Status changed check
       if(order.status !== lastOrderStatus){
         lastOrderStatus = order.status;
         if(order.status==='Ready') beep();
@@ -429,6 +439,8 @@ function listenToOrder(docId){
       activeOrderId = null;
       if(unsubOrder) { unsubOrder(); unsubOrder = null; }
     }
+  }, (err) => {
+    console.error("Tracking error:", err);
   });
 }
 
