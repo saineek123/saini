@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BiteBliss | Kitchen Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--orange:#ff642d;--orange-dark:#ed4b19;--cream:#fff8f1;--white:#fff;--black:#24201e;--gray:#77716d;--light:#f5eee7;--green:#239b55;--red:#d93838;--blue:#1a5fb4;--yellow:#f0a500}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#f8f4ef;color:var(--black);min-height:100vh;-webkit-font-smoothing:antialiased}
+button{cursor:pointer;border:none;font:inherit;background:none;color:inherit}
+input,textarea{font:inherit}
+[hidden]{display:none !important}
+
+/* LOGIN */
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 30% 40%,#ffe4d2 0%,transparent 50%),radial-gradient(circle at 70% 60%,#ffe9d6 0%,transparent 50%),var(--cream)}
+.login-card{background:#fff;border-radius:24px;padding:42px 36px;width:min(420px,100%);box-shadow:0 20px 60px rgba(40,25,15,.15);text-align:center}
+.login-logo{width:72px;height:72px;background:var(--orange);border-radius:20px;color:#fff;font-family:'Outfit',sans-serif;font-size:44px;font-weight:800;display:grid;place-items:center;margin:0 auto 18px;box-shadow:0 10px 25px rgba(255,100,45,.35)}
+.login-card h1{font-family:'Outfit',sans-serif;font-size:28px;margin-bottom:6px}
+.login-card h1 span{color:var(--orange)}
+.login-card>p{color:var(--gray);font-size:13px;margin-bottom:24px}
+.pin-input{width:100%;padding:16px 20px;border-radius:12px;border:2px solid #ede5dc;background:#fdfaf7;font-size:20px;text-align:center;letter-spacing:8px;font-weight:700;outline:none;transition:.2s}
+.pin-input:focus{border-color:var(--orange);background:#fff;box-shadow:0 0 0 4px rgba(255,100,45,.12)}
+.login-btn{width:100%;padding:15px;border-radius:12px;background:var(--orange);color:#fff;font-weight:800;font-size:15px;margin-top:16px;transition:.2s}
+.login-btn:hover{background:var(--orange-dark)}
+.login-error{color:var(--red);font-size:13px;font-weight:600;margin-top:12px;min-height:20px}
+.login-hint{margin-top:18px;font-size:11px;color:var(--gray);padding-top:16px;border-top:1px solid #eee}
+.login-hint code{background:var(--cream);padding:2px 7px;border-radius:5px;font-weight:700;color:var(--orange-dark)}
+
+/* HEADER */
+.hdr{background:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid #ede5dc;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.03);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-i{width:42px;height:42px;background:var(--orange);border-radius:11px;color:#fff;font-family:'Outfit',sans-serif;font-size:24px;font-weight:800;display:grid;place-items:center}
+.brand h1{font-family:'Outfit',sans-serif;font-size:18px;line-height:1.1}
+.brand h1 span{color:var(--orange)}
+.brand small{font-size:8px;font-weight:800;color:var(--gray);letter-spacing:1.5px}
+.hdr-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.live{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;color:var(--green);padding:8px 13px;background:#e8f9ee;border-radius:20px}
+.live.offline{color:var(--gray);background:#f0ece8}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.8s infinite}
+.live.offline .live-dot{background:var(--gray);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(35,155,85,.5)}70%{box-shadow:0 0 0 8px rgba(35,155,85,0)}100%{box-shadow:0 0 0 0 rgba(35,155,85,0)}}
+.h-btn{padding:9px 14px;border-radius:9px;background:var(--cream);border:1px solid #ede5dc;font-weight:800;font-size:12px;display:inline-flex;align-items:center;gap:6px;transition:.15s;color:var(--black)}
+.h-btn:hover{background:#ffe9dd}
+.h-btn.danger{background:#ffe3e3;border-color:#ffc7c7;color:var(--red)}
+.h-btn.danger:hover{background:var(--red);color:#fff}
+
+/* MAIN */
+.main{padding:22px 24px 60px;max-width:1600px;margin:0 auto}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.stat{background:#fff;border-radius:14px;padding:14px 16px;border:1px solid #f0e9e2;position:relative;overflow:hidden}
+.stat::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--orange)}
+.stat.preparing::before{background:var(--yellow)}
+.stat.ready::before{background:var(--blue)}
+.stat.revenue::before{background:var(--green)}
+.stat.today::before{background:var(--black)}
+.stat-l{font-size:10px;font-weight:800;color:var(--gray);letter-spacing:1px;text-transform:uppercase}
+.stat-v{font-family:'Outfit',sans-serif;font-size:28px;font-weight:800;line-height:1;margin-top:6px}
+.stat.placed .stat-v{color:var(--orange)}
+.stat.preparing .stat-v{color:var(--yellow)}
+.stat.ready .stat-v{color:var(--blue)}
+.stat.revenue .stat-v{color:var(--green)}
+.stat.today .stat-v{color:var(--black)}
+
+/* FILTERS */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+.fbtn{padding:9px 16px;border-radius:30px;background:#fff;border:1px solid #ede5dc;font-weight:800;font-size:11.5px;color:var(--gray);transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.fbtn:hover{border-color:#ffcdb4;color:var(--orange-dark)}
+.fbtn.active{background:var(--black);color:#fff;border-color:var(--black)}
+.fbtn .cnt{background:rgba(0,0,0,.08);padding:2px 7px;border-radius:10px;font-size:10px;min-width:18px;text-align:center}
+.fbtn.active .cnt{background:var(--orange);color:#fff}
+
+/* ORDERS */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{background:#fff;border-radius:14px;padding:16px;border:1px solid #f0e9e2;border-left:5px solid var(--orange);transition:.15s;position:relative}
+.card:hover{box-shadow:0 8px 25px rgba(0,0,0,.07)}
+.card.new-anim{animation:flash 1.5s ease 3}
+@keyframes flash{0%,100%{box-shadow:0 0 0 0 rgba(255,100,45,.5)}50%{box-shadow:0 0 0 10px rgba(255,100,45,0)}}
+.card.accepted{border-left-color:#f78c45}
+.card.preparing{border-left-color:var(--yellow)}
+.card.ready{border-left-color:var(--blue)}
+.card.served{border-left-color:var(--green);opacity:.72}
+.card.cancelled{border-left-color:var(--red);opacity:.6}
+.ch{display:flex;justify-content:space-between;gap:10px;margin-bottom:9px}
+.cid{font-family:'Outfit',sans-serif;font-size:16px;font-weight:800}
+.ctime{font-size:10.5px;color:var(--gray);font-weight:700;margin-top:2px}
+.badge{font-size:9.5px;font-weight:800;padding:5px 10px;border-radius:20px;letter-spacing:.4px;white-space:nowrap;height:fit-content}
+.badge.Placed{background:#fff3d6;color:#a97a00}
+.badge.Accepted{background:#ffe6db;color:#c94a12}
+.badge.Preparing{background:#fff0d6;color:#a97a00}
+.badge.Ready{background:#e2f0ff;color:#1a5fb4}
+.badge.Served{background:#e8f9ee;color:#177a41}
+.badge.Cancelled{background:#ffe3e3;color:#b62222}
+
+.cmeta{display:flex;flex-wrap:wrap;gap:6px;font-size:11.5px;color:var(--gray);font-weight:600;margin-bottom:8px;align-items:center}
+.cmeta b{color:var(--black);font-weight:800}
+.tchip{background:var(--black);color:#fff;padding:3px 9px;border-radius:12px;font-size:9.5px;font-weight:800}
+.tchip.ta{background:var(--green)}
+.cnotes{background:#fff8f1;border-radius:8px;padding:8px 10px;font-size:11px;color:#8a7a6d;margin-bottom:9px;border-left:3px solid var(--orange);font-weight:600}
+.items{font-size:12.5px;line-height:1.7;color:#4c443f;margin-bottom:10px;padding:9px 11px;background:#fdfaf7;border-radius:9px}
+.items .r{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.items .r span{color:var(--gray);font-weight:600;white-space:nowrap}
+.items .r b{color:var(--orange-dark);font-weight:700}
+.ctot{display:flex;justify-content:space-between;align-items:center;padding:9px 0 11px;border-top:1px dashed #eee6de;margin-bottom:10px;font-size:11.5px;font-weight:700;color:var(--gray)}
+.ctot b{color:var(--orange-dark);font-size:17px;font-family:'Outfit',sans-serif}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.abtn{padding:8px 12px;border-radius:8px;font-size:11px;font-weight:800;transition:.15s;flex:1;min-width:fit-content;white-space:nowrap}
+.abtn.primary{background:var(--orange);color:#fff}
+.abtn.primary:hover{background:var(--orange-dark)}
+.abtn.success{background:var(--green);color:#fff}
+.abtn.success:hover{background:#1a7a41}
+.abtn.ghost{background:var(--light);color:var(--black)}
+.abtn.ghost:hover{background:#e8ddd2}
+.abtn.danger{background:#ffe3e3;color:var(--red)}
+.abtn.danger:hover{background:var(--red);color:#fff}
+
+.empty{grid-column:1/-1;text-align:center;padding:60px 20px;background:#fff;border-radius:18px;border:2px dashed #e6dad0}
+.empty span{font-size:56px;display:block;margin-bottom:12px}
+.empty h3{font-family:'Outfit',sans-serif;font-size:20px;margin-bottom:6px}
+.empty p{color:var(--gray);font-size:12.5px}
+
+/* QR */
+.qr-sec{background:#fff;border-radius:18px;padding:22px;margin-top:24px;border:1px solid #f0e9e2}
+.qr-sec h3{font-family:'Outfit',sans-serif;font-size:18px;margin-bottom:5px}
+.qr-sec>p{color:var(--gray);font-size:12px;margin-bottom:14px;line-height:1.6}
+.qr-controls{display:flex;gap:9px;flex-wrap:wrap}
+.qr-controls input{padding:11px 14px;border-radius:9px;border:1px solid #ede5dc;background:#fdfaf7;font-size:13px;outline:none;min-width:150px}
+.qr-controls input:focus{border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px rgba(255,100,45,.1)}
+.qr-controls button{padding:11px 20px;border-radius:9px;background:var(--orange);color:#fff;font-weight:800;font-size:12.5px}
+.qr-controls button:hover{background:var(--orange-dark)}
+#qrOut{margin-top:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px;background:var(--cream);border-radius:12px}
+#qrOut img{width:180px;height:180px;border-radius:10px;border:1px solid #eee;background:#fff}
+#qrOut .meta{font-size:12px;color:var(--gray);line-height:1.8;word-break:break-all;flex:1;min-width:180px}
+#qrOut .meta b{color:var(--black);font-size:14px;display:block;margin-bottom:3px}
+#qrOut .meta code{display:block;background:#fff;padding:7px 9px;border-radius:6px;font-size:10.5px;margin-top:6px;border:1px solid #eee;user-select:all}
+#qrOut .meta button{margin-top:8px;padding:7px 12px;border-radius:7px;background:var(--black);color:#fff;font-weight:800;font-size:11px}
+
+/* NEW BANNER */
+.new-banner{position:fixed;top:16px;right:16px;background:var(--orange);color:#fff;padding:13px 20px;border-radius:12px;font-weight:800;font-size:13px;box-shadow:0 10px 30px rgba(255,100,45,.5);z-index:400;display:flex;align-items:center;gap:8px;cursor:pointer;animation:slideIn .3s ease;max-width:calc(100% - 32px)}
+@keyframes slideIn{from{transform:translateX(400px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* TOAST */
+.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:500;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
+.toast{background:var(--black);color:#fff;padding:11px 18px;border-radius:10px;font-size:12.5px;font-weight:700;box-shadow:0 8px 25px rgba(0,0,0,.25);animation:toastIn .3s ease;display:flex;gap:8px;align-items:center}
+.toast.success{background:var(--green)}
+.toast.error{background:var(--red)}
+.toast.info{background:var(--blue)}
+@keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* ETA MODAL */
+.mbg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;visibility:hidden;transition:.2s}
+.mbg.show{opacity:1;visibility:visible}
+.modal{background:#fff;border-radius:16px;width:min(380px,100%);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.mhdr{padding:16px 20px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+.mhdr h3{font-family:'Outfit',sans-serif;font-size:17px}
+.mhdr button{width:30px;height:30px;border-radius:50%;background:var(--light);font-size:14px}
+.mbody{padding:18px 20px}
+.mbody p{color:var(--gray);font-size:12.5px;margin-bottom:14px;line-height:1.5}
+.eta-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.eta-opt{padding:12px 6px;border-radius:9px;background:var(--cream);border:2px solid transparent;font-weight:800;font-size:13px;text-align:center;transition:.15s}
+.eta-opt:hover{background:#ffe9dd}
+.eta-opt.active{background:var(--orange);color:#fff;border-color:var(--orange-dark)}
+.mbody input[type=number]{width:100%;padding:11px 13px;border-radius:9px;border:1px solid #e9e0d8;background:#fdfaf7;font-size:14px;outline:none;margin-bottom:14px}
+.mbody input[type=number]:focus{border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px rgba(255,100,45,.1)}
+.mfoot{padding:0 20px 18px}
+
+@media(max-width:600px){
+  .hdr{padding:12px 14px}
+  .main{padding:16px 14px 40px}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat-v{font-size:24px}
+  .grid{grid-template-columns:1fr}
+  .h-btn .lbl{display:none}
+  .h-btn{padding:9px 10px}
+  .live{padding:7px 10px;font-size:10px}
+  .brand h1{font-size:16px}
+  .new-banner{top:10px;right:10px;left:10px;max-width:none;font-size:12px}
+  .qr-sec{padding:18px}
+  #qrOut{flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">B</div>
+    <h1>Bite<span>Bliss</span></h1>
+    <p>Kitchen Panel — Authorized Only</p>
+    <form id="loginForm" autocomplete="off">
+      <input type="password" id="pinInput" class="pin-input" placeholder="• • • •" inputmode="numeric" maxlength="12" autofocus>
+      <button type="submit" class="login-btn" id="loginBtn">🔓 Login</button>
+      <div class="login-error" id="loginError"></div>
+    </form>
+    <div class="login-hint">
+      Default PIN: <code>1234</code>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" hidden>
+  <header class="hdr">
+    <div class="brand">
+      <div class="brand-i">B</div>
+      <div>
+        <h1>Bite<span>Bliss</span></h1>
+        <small>KITCHEN PANEL</small>
+      </div>
+    </div>
+    <div class="hdr-r">
+      <div class="live" id="liveStatus"><div class="live-dot"></div><span>Live</span></div>
+      <button class="h-btn" id="soundBtn">🔔 <span class="lbl">Sound</span></button>
+      <button class="h-btn" id="refreshBtn">🔄 <span class="lbl">Refresh</span></button>
+      <button class="h-btn danger" id="logoutBtn">🚪 <span class="lbl">Logout</span></button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="stats">
+      <div class="stat placed"><div class="stat-l">New</div><div class="stat-v" id="statNew">0</div></div>
+      <div class="stat preparing"><div class="stat-l">Preparing</div><div class="stat-v" id="statPrep">0</div></div>
+      <div class="stat ready"><div class="stat-l">Ready</div><div class="stat-v" id="statReady">0</div></div>
+      <div class="stat today"><div class="stat-l">Today</div><div class="stat-v" id="statToday">0</div></div>
+      <div class="stat revenue"><div class="stat-l">Revenue</div><div class="stat-v" id="statRev">₹0</div></div>
+    </div>
+
+    <div class="filters" id="filters">
+      <button class="fbtn active" data-f="active">⚡ Active <span class="cnt" id="cntActive">0</span></button>
+      <button class="fbtn" data-f="Placed">🔔 New <span class="cnt" id="cntNew">0</span></button>
+      <button class="fbtn" data-f="Accepted">✅ Accepted</button>
+      <button class="fbtn" data-f="Preparing">👨‍🍳 Preparing <span class="cnt" id="cntPrep">0</span></button>
+      <button class="fbtn" data-f="Ready">🔔 Ready <span class="cnt" id="cntReady">0</span></button>
+      <button class="fbtn" data-f="Served">📦 Served</button>
+      <button class="fbtn" data-f="all">📋 All</button>
+      <button class="fbtn" id="clearBtn" style="margin-left:auto">🧹 Clear Served</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="qr-sec">
+      <h3>🔳 Table QR Generator</h3>
+      <p>Table number daalo → QR generate karo → print karke table par chipka do. Customer scan karega → direct is table ka menu khulega.</p>
+      <div class="qr-controls">
+        <input type="number" id="qrInp" min="1" placeholder="Table number e.g. 5">
+        <button id="qrBtn">Generate QR</button>
+      </div>
+      <div id="qrOut"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ETA MODAL -->
+<div class="mbg" id="etaBg">
+  <div class="modal">
+    <div class="mhdr">
+      <h3>Accept Order</h3>
+      <button data-close="etaBg">✕</button>
+    </div>
+    <div class="mbody">
+      <p>Estimated time select karo — customer ko live countdown dikhega.</p>
+      <div class="eta-opts" id="etaOpts">
+        <button class="eta-opt" data-min="10">10 min</button>
+        <button class="eta-opt active" data-min="15">15 min</button>
+        <button class="eta-opt" data-min="20">20 min</button>
+        <button class="eta-opt" data-min="30">30 min</button>
+      </div>
+      <input type="number" id="etaCustom" min="1" max="120" placeholder="Custom minutes (optional)">
+    </div>
+    <div class="mfoot">
+      <button class="abtn primary" style="width:100%;padding:13px;font-size:13px" id="confirmAccept">✅ Accept Order</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============ CONFIG ============ */
+// Yeh ID user ne di hai
+const BLOB_ID = '01a22cf5-a12a-7af6-8990-ea852b461a0f';
+const BLOB_URL = 'https://corsproxy.io/?https://jsonblob.com/api/jsonBlob/01a22cf5-a12a-7af6-8990-ea852b461a0f';
+const ADMIN_PIN = '1234';
+
+const STATUS_FLOW = ['Placed','Accepted','Preparing','Ready','Served'];
+
+/* ============ STATE ============ */
+let orders = [];
+let currentFilter = 'active';
+let soundOn = localStorage.getItem('bb_adminSound') !== 'off';
+let audioCtx = null;
+let pollTimer = null;
+let pendingAcceptOrderId = null;
+let pendingEta = 15;
+let lastNewCount = 0;
+
+/* ============ HELPERS ============ */
+const $ = id => document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg,type){
+  const el = document.createElement('div');
+  el.className = 'toast '+(type||'');
+  el.textContent = msg;
+  $('toasts').appendChild(el);
+  setTimeout(()=>{el.style.transition='opacity .3s,transform .3s';el.style.opacity='0';el.style.transform='translateY(10px)';setTimeout(()=>el.remove(),320)},2300);
+}
+function timeAgo(ts){
+  const s = Math.floor((Date.now()-ts)/1000);
+  if(s<60) return s+'s';
+  const m = Math.floor(s/60);
+  if(m<60) return m+'m';
+  return Math.floor(m/60)+'h';
+}
+function fmtTime(ts){
+  return new Date(ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+
+/* ============ BLOB API ============ */
+async function blobRead(){
+  const r = await fetch(BLOB_URL,{cache:'no-store'});
+  if(!r.ok) throw new Error('Read failed');
+  return await r.json();
+}
+async function blobWrite(data){
+  const r = await fetch(BLOB_URL,{
+    method:'PUT',
+    headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify(data)
+  });
+  if(!r.ok) throw new Error('Write failed');
+  return true;
+}
+async function loadOrders(){
+  try{
+    const data = await blobRead();
+    return data.orders || [];
+  }catch{ return []; }
+}
+async function updateOrder(orderId, updates){
+  for(let i=0;i<3;i++){
+    try{
+      const data = await blobRead() || {orders:[]};
+      const list = data.orders || [];
+      const ord = list.find(o=>o.id===orderId);
+      if(!ord) throw new Error('Order not found');
+      Object.assign(ord, updates, {updatedAt: Date.now()});
+      await blobWrite({orders: list, updatedAt: Date.now()});
+      return true;
+    }catch(e){ console.warn('retry',i,e.message); await new Promise(r=>setTimeout(r,300)); }
+  }
+  return false;
+}
+
+/* ============ SOUND ============ */
+function initAudio(){ if(audioCtx) return; try{audioCtx=new (window.AudioContext||window.webkitAudioContext)()}catch{} }
+function playBeep(){
+  if(!soundOn) return;
+  initAudio();
+  if(!audioCtx) return;
+  try{
+    [0,0.15,0.3].forEach((d,i)=>{
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      o.frequency.value = [880,1100,1320][i];
+      o.type='sine';
+      const t = audioCtx.currentTime+d;
+      g.gain.setValueAtTime(0.001,t);
+      g.gain.exponentialRampToValueAtTime(0.3,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001,t+0.13);
+      o.start(t); o.stop(t+0.15);
+    });
+  }catch{}
+}
+function toggleSound(){
+  soundOn = !soundOn;
+  localStorage.setItem('bb_adminSound', soundOn?'on':'off');
+  updateSoundBtn();
+  if(soundOn) playBeep();
+  toast(soundOn?'🔔 Sound ON':'🔕 Sound OFF','info');
+}
+function updateSoundBtn(){
+  $('soundBtn').textContent = (soundOn?'🔔':'🔕')+' Sound';
+  $('soundBtn').style.background = soundOn ? '#e8f9ee' : '';
+  $('soundBtn').style.color = soundOn ? 'var(--green)' : '';
+}
+
+/* ============ LOGIN ============ */
+$('loginForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const pin = $('pinInput').value.trim();
+  if(pin === ADMIN_PIN){
+    sessionStorage.setItem('bb_admin_ok','1');
+    initAudio();
+    startDashboard();
+  } else {
+    $('loginError').textContent = '❌ Wrong PIN, try again';
+    $('pinInput').value = '';
+    $('pinInput').focus();
+  }
+});
+
+function logout(){
+  sessionStorage.removeItem('bb_admin_ok');
+  location.reload();
+}
+
+/* ============ DASHBOARD ============ */
+async function startDashboard(){
+  $('loginScreen').hidden = true;
+  $('dashboard').hidden = false;
+  document.title = 'BiteBliss | Kitchen Live';
+  await refresh();
+  startPolling();
+}
+
+function startPolling(){
+  if(pollTimer) return;
+  pollTimer = setInterval(refresh, 2500);
+}
+async function refresh(){
+  try{
+    const newOrders = await loadOrders();
+    const newCount = newOrders.filter(o=>o.status==='Placed').length;
+
+    if(lastNewCount > 0 && newCount > lastNewCount){
+      playBeep();
+      showNewBanner(newCount - lastNewCount);
+    }
+    lastNewCount = newCount;
+
+    orders = newOrders;
+    renderStats();
+    renderFilters();
+    renderGrid();
+    updateLiveStatus(true);
+  }catch(err){
+    updateLiveStatus(false);
+  }
+}
+function updateLiveStatus(ok){
+  const el = $('liveStatus');
+  if(ok){ el.classList.remove('offline'); el.querySelector('span').textContent='Live'; }
+  else { el.classList.add('offline'); el.querySelector('span').textContent='Offline'; }
+}
+
+/* ============ RENDER ============ */
+function renderStats(){
+  const today = new Date(); today.setHours(0,0,0,0);
+  const todayOrders = orders.filter(o=>o.createdAt>=today.getTime() && o.status!=='Cancelled');
+  $('statNew').textContent = orders.filter(o=>o.status==='Placed').length;
+  $('statPrep').textContent = orders.filter(o=>o.status==='Preparing').length;
+  $('statReady').textContent = orders.filter(o=>o.status==='Ready').length;
+  $('statToday').textContent = todayOrders.length;
+  $('statRev').textContent = '₹'+todayOrders.reduce((s,o)=>s+o.total,0);
+}
+function renderFilters(){
+  $('cntActive').textContent = orders.filter(o=>!['Served','Cancelled'].includes(o.status)).length;
+  $('cntNew').textContent = orders.filter(o=>o.status==='Placed').length;
+  $('cntPrep').textContent = orders.filter(o=>o.status==='Preparing').length;
+  $('cntReady').textContent = orders.filter(o=>o.status==='Ready').length;
+}
+function renderGrid(){
+  const filtered = orders.filter(o=>{
+    if(currentFilter==='all') return true;
+    if(currentFilter==='active') return !['Served','Cancelled'].includes(o.status);
+    return o.status===currentFilter;
+  });
+
+  if(filtered.length===0){
+    $('grid').innerHTML = `<div class="empty"><span>🍽️</span><h3>Koi order nahi</h3><p>Customer QR scan karke order karega toh yahan live aayega</p></div>`;
+    return;
+  }
+  $('grid').innerHTML = filtered.map(o=>renderCard(o)).join('');
+}
+function renderCard(o){
+  const idx = STATUS_FLOW.indexOf(o.status);
+  const next = STATUS_FLOW[idx+1];
+  const nextLbl = {Preparing:'👨‍🍳 Start Cooking',Ready:'🔔 Mark Ready',Served:'✅ Mark Served'}[next] || '';
+
+  const itemsHtml = o.items.map(i=>`<div class="r"><span>${esc(i.name)} × ${i.qty}</span><b>₹${i.price*i.qty}</b></div>`).join('');
+  const tChip = o.type==='Dine-in'
+    ? `<span class="tchip">🪑 T${esc(o.table)}</span>`
+    : `<span class="tchip ta">🥡 Takeaway</span>`;
+
+  const cardClass = (o.status||'').toLowerCase();
+
+  let etaInfo = '';
+  if(o.status==='Accepted' && o.acceptedAt && o.etaMinutes){
+    const remaining = Math.max(0, (o.acceptedAt + o.etaMinutes*60000) - Date.now());
+    const m = Math.floor(remaining/60000);
+    etaInfo = `<div style="font-size:11px;color:#a97a00;font-weight:800;margin-bottom:8px">⏱ ETA: ${m} min remaining</div>`;
+  }
+
+  return `
+    <div class="card ${cardClass}">
+      <div class="ch">
+        <div>
+          <div class="cid">${esc(o.id)}</div>
+          <div class="ctime">${fmtTime(o.createdAt)} • ${timeAgo(o.createdAt)} ago</div>
+        </div>
+        <span class="badge ${o.status}">${o.status.toUpperCase()}</span>
+      </div>
+
+      <div class="cmeta">
+        <b>${esc(o.name)}</b>
+        ${o.phone?'• '+esc(o.phone):''}
+        • ${tChip}
+      </div>
+
+      ${o.notes?`<div class="cnotes">📝 ${esc(o.notes)}</div>`:''}
+
+      ${etaInfo}
+
+      <div class="items">${itemsHtml}</div>
+
+      <div class="ctot">
+        <span>${o.itemCount} item${o.itemCount===1?'':'s'}</span>
+        <b>₹${o.total}</b>
+      </div>
+
+      <div class="acts">
+        ${o.status==='Placed' ? `<button class="abtn primary" data-id="${o.id}" data-action="accept">✅ Accept</button>` : ''}
+        ${next && o.status!=='Placed' ? `<button class="abtn success" data-id="${o.id}" data-next="${next}">${nextLbl}</button>` : ''}
+        ${o.status!=='Served' && o.status!=='Cancelled' ? `<button class="abtn danger" data-id="${o.id}" data-next="Cancelled">Cancel</button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+/* ============ ACTIONS ============ */
+$('grid').addEventListener('click', async (e)=>{
+  const btn = e.target.closest('button[data-id]');
+  if(!btn) return;
+
+  const id = btn.dataset.id;
+
+  if(btn.dataset.action==='accept'){
+    pendingAcceptOrderId = id;
+    pendingEta = 15;
+    document.querySelectorAll('.eta-opt').forEach(b=>b.classList.toggle('active', Number(b.dataset.min)===15));
+    $('etaCustom').value = '';
+    $('etaBg').classList.add('show');
+    return;
+  }
+
+  if(btn.dataset.next){
+    const status = btn.dataset.next;
+    const updates = { status };
+    if(status==='Preparing' && !orders.find(o=>o.id===id)?.acceptedAt){
+      updates.acceptedAt = Date.now();
+      updates.etaMinutes = 15;
+    }
+    await updateOrder(id, updates);
+    await refresh();
+    toast(id+' → '+status, 'info');
+  }
+});
+
+/* ETA Modal */
+document.querySelectorAll('.eta-opt').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    document.querySelectorAll('.eta-opt').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    pendingEta = Number(b.dataset.min);
+    $('etaCustom').value = '';
+  });
+});
+$('etaCustom').addEventListener('input', ()=>{
+  const v = Number($('etaCustom').value);
+  if(v>0){
+    document.querySelectorAll('.eta-opt').forEach(x=>x.classList.remove('active'));
+    pendingEta = v;
+  }
+});
+$('confirmAccept').addEventListener('click', async ()=>{
+  const custom = Number($('etaCustom').value);
+  const finalEta = custom > 0 ? custom : pendingEta;
+  await updateOrder(pendingAcceptOrderId, {
+    status: 'Accepted',
+    acceptedAt: Date.now(),
+    etaMinutes: finalEta
+  });
+  $('etaBg').classList.remove('show');
+  pendingAcceptOrderId = null;
+  await refresh();
+  toast('✅ Order accepted • ETA '+finalEta+' min', 'success');
+});
+
+/* Modal close */
+document.querySelectorAll('[data-close]').forEach(b=>{
+  b.addEventListener('click', ()=>$(b.dataset.close).classList.remove('show'));
+});
+$('etaBg').addEventListener('click', e=>{ if(e.target===$('etaBg')) $('etaBg').classList.remove('show'); });
+
+/* Filters */
+$('filters').addEventListener('click', async (e)=>{
+  const btn = e.target.closest('button[data-f]');
+  if(!btn) return;
+  if(btn.id==='clearBtn'){
+    if(!confirm('Clear all Served orders?')) return;
+    const remaining = orders.filter(o=>o.status!=='Served');
+    try{
+      await blobWrite({orders: remaining, updatedAt: Date.now()});
+      await refresh();
+      toast('Served cleared ✓','success');
+    }catch(err){ toast('Failed','error'); }
+    return;
+  }
+  $('filters').querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = btn.dataset.f;
+  renderGrid();
+});
+
+/* Header buttons */
+$('soundBtn').addEventListener('click', toggleSound);
+$('refreshBtn').addEventListener('click', async ()=>{ await refresh(); toast('Refreshed','success'); });
+$('logoutBtn').addEventListener('click', ()=>{ if(confirm('Logout?')) logout(); });
+
+/* QR */
+$('qrBtn').addEventListener('click', ()=>{
+  const num = $('qrInp').value.trim();
+  if(!num || Number(num)<1){ toast('Valid table number daalo','error'); return; }
+  const customerUrl = new URL('customer.html?table='+encodeURIComponent(num), location.href).toString();
+  const src = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(customerUrl);
+
+  $('qrOut').innerHTML = `
+    <img src="${src}" alt="QR Table ${esc(num)}">
+    <div class="meta">
+      <b>Table ${esc(num)}</b>
+      Scan karke menu khulega
+      <code>${esc(customerUrl)}</code>
+      <button onclick="window.print()">🖨️ Print QR</button>
+    </div>
+  `;
+  toast('QR generated ✓','success');
+});
+
+/* New banner */
+function showNewBanner(count){
+  const existing = document.querySelector('.new-banner');
+  if(existing) existing.remove();
+  const el = document.createElement('div');
+  el.className = 'new-banner';
+  el.innerHTML = `🔔 ${count} new order${count>1?'s':''}!`;
+  el.onclick = ()=>el.remove();
+  document.body.appendChild(el);
+  setTimeout(()=>{ if(el.parentNode) el.remove(); }, 6000);
+}
+
+/* Keyboard */
+document.addEventListener('keydown', (e)=>{
+  if($('dashboard').hidden) return;
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
+  const shortcuts = {'1':'active','2':'Placed','3':'Accepted','4':'Preparing','5':'Ready','6':'Served','7':'all'};
+  if(shortcuts[e.key]){
+    const btn = $('filters').querySelector(`[data-f="${shortcuts[e.key]}"]`);
+    if(btn) btn.click();
+  }
+  if(e.key==='r'||e.key==='R') $('refreshBtn').click();
+  if(e.key==='m'||e.key==='M') toggleSound();
+});
+
+/* Init */
+function init(){
+  updateSoundBtn();
+  if(sessionStorage.getItem('bb_admin_ok')==='1'){
+    startDashboard();
+  } else {
+    $('pinInput').focus();
+  }
+}
+
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
