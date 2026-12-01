@@ -530,12 +530,37 @@ function renderCard(o){
 
 /* ============ ACTIONS ============ */
 $('grid').addEventListener('click', async (e)=>{
-  const btn = e.target.closest('button[data-id]');
+  // Bill and payment buttons do not have data-id, so include their own selectors.
+  const btn = e.target.closest('button[data-bill], button[data-paid], button[data-id]');
   if(!btn) return;
-  const id = btn.dataset.id;
 
-  if(btn.dataset.bill){ const o=orders.find(x=>x.id===btn.dataset.bill); if(o) printBill(o); return; }
-  if(btn.dataset.paid){ try{await update(ref(db,'orders/'+id),{paymentStatus:'Paid',paidAt:serverTimestamp(),updatedAt:serverTimestamp()});toast('Payment marked Paid','success');}catch(err){toast(err.message,'error');} return; }
+  if(btn.dataset.bill){
+    const order = orders.find(x=>x.id===btn.dataset.bill);
+    if(!order){ toast('Order not found. Please refresh.','error'); return; }
+    printBill(order);
+    return;
+  }
+
+  if(btn.dataset.paid){
+    const orderId = btn.dataset.paid;
+    const oldText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Saving...';
+    try {
+      await update(ref(db,'orders/'+orderId),{
+        paymentStatus:'Paid', paidAt:serverTimestamp(), updatedAt:serverTimestamp()
+      });
+      toast('Payment marked Paid','success');
+    } catch(err) {
+      toast('Payment update failed: '+(err?.message || err),'error');
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
+    return;
+  }
+
+  const id = btn.dataset.id;
+  if(!id) return;
   if(btn.dataset.action==='accept'){
     pendingAcceptOrderId = id;
     pendingEta = 15;
@@ -544,7 +569,6 @@ $('grid').addEventListener('click', async (e)=>{
     $('etaBg').classList.add('show');
     return;
   }
-
   if(btn.dataset.next){
     const status = btn.dataset.next;
     const updates = { status, updatedAt: serverTimestamp() };
@@ -552,10 +576,14 @@ $('grid').addEventListener('click', async (e)=>{
       updates.acceptedAt = serverTimestamp();
       updates.etaMinutes = 15;
     }
+    btn.disabled = true;
     try {
-      await update(ref(db, "orders/" + id), updates);
-      toast('Order updated → '+status, 'info');
-    } catch(err){ toast('Failed: '+err.message,'error'); }
+      await update(ref(db,'orders/'+id),updates);
+      toast('Order updated → '+status,'info');
+    } catch(err) {
+      toast('Failed: '+(err?.message || err),'error');
+      btn.disabled = false;
+    }
   }
 });
 
