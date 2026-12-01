@@ -9,22 +9,21 @@
 <style>
 :root{--orange:#ff642d;--orange-dark:#ed4b19;--cream:#fff8f1;--white:#fff;--black:#24201e;--gray:#77716d;--light:#f5eee7;--green:#239b55;--red:#d93838;--blue:#1a5fb4;--yellow:#f0a500}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'DM Sans',sans-serif;background:#f8f4ef;color:var(--black);min-height:100vh;-webkit-font-smoothing:antialiased}
+body{font-family:'DM Sans',sans-serif;background:#f8f4ef;color:var(--black);min-height:100vh}
 button{cursor:pointer;border:none;font:inherit;background:none;color:inherit}
 input,textarea{font:inherit}
 [hidden]{display:none !important}
 
 /* LOGIN */
-.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 30% 40%,#ffe4d2 0%,transparent 50%),radial-gradient(circle at 70% 60%,#ffe9d6 0%,transparent 50%),var(--cream)}
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 30% 40%,#ffe4d2 0%,transparent 50%),var(--cream)}
 .login-card{background:#fff;border-radius:24px;padding:42px 36px;width:min(420px,100%);box-shadow:0 20px 60px rgba(40,25,15,.15);text-align:center}
-.login-logo{width:72px;height:72px;background:var(--orange);border-radius:20px;color:#fff;font-family:'Outfit',sans-serif;font-size:44px;font-weight:800;display:grid;place-items:center;margin:0 auto 18px;box-shadow:0 10px 25px rgba(255,100,45,.35)}
+.login-logo{width:72px;height:72px;background:var(--orange);border-radius:20px;color:#fff;font-family:'Outfit',sans-serif;font-size:44px;font-weight:800;display:grid;place-items:center;margin:0 auto 18px}
 .login-card h1{font-family:'Outfit',sans-serif;font-size:28px;margin-bottom:6px}
 .login-card h1 span{color:var(--orange)}
 .login-card>p{color:var(--gray);font-size:13px;margin-bottom:24px}
 .pin-input{width:100%;padding:16px 20px;border-radius:12px;border:2px solid #ede5dc;background:#fdfaf7;font-size:20px;text-align:center;letter-spacing:8px;font-weight:700;outline:none;transition:.2s}
-.pin-input:focus{border-color:var(--orange);background:#fff;box-shadow:0 0 0 4px rgba(255,100,45,.12)}
-.login-btn{width:100%;padding:15px;border-radius:12px;background:var(--orange);color:#fff;font-weight:800;font-size:15px;margin-top:16px;transition:.2s}
-.login-btn:hover{background:var(--orange-dark)}
+.pin-input:focus{border-color:var(--orange);background:#fff}
+.login-btn{width:100%;padding:15px;border-radius:12px;background:var(--orange);color:#fff;font-weight:800;font-size:15px;margin-top:16px}
 .login-error{color:var(--red);font-size:13px;font-weight:600;margin-top:12px;min-height:20px}
 .login-hint{margin-top:18px;font-size:11px;color:var(--gray);padding-top:16px;border-top:1px solid #eee}
 .login-hint code{background:var(--cream);padding:2px 7px;border-radius:5px;font-weight:700;color:var(--orange-dark)}
@@ -129,26 +128,23 @@ input,textarea{font:inherit}
 .qr-sec>p{color:var(--gray);font-size:12px;margin-bottom:14px;line-height:1.6}
 .qr-controls{display:flex;gap:9px;flex-wrap:wrap}
 .qr-controls input{padding:11px 14px;border-radius:9px;border:1px solid #ede5dc;background:#fdfaf7;font-size:13px;outline:none;min-width:150px}
-.qr-controls input:focus{border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px rgba(255,100,45,.1)}
+.qr-controls input:focus{border-color:var(--orange);background:#fff}
 .qr-controls button{padding:11px 20px;border-radius:9px;background:var(--orange);color:#fff;font-weight:800;font-size:12.5px}
-.qr-controls button:hover{background:var(--orange-dark)}
 #qrOut{margin-top:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;padding:14px;background:var(--cream);border-radius:12px}
 #qrOut img{width:180px;height:180px;border-radius:10px;border:1px solid #eee;background:#fff}
 #qrOut .meta{font-size:12px;color:var(--gray);line-height:1.8;word-break:break-all;flex:1;min-width:180px}
 #qrOut .meta b{color:var(--black);font-size:14px;display:block;margin-bottom:3px}
-#qrOut .meta code{display:block;background:#fff;padding:7px 9px;border-radius:6px;font-size:10.5px;margin-top:6px;border:1px solid #eee;user-select:all}
+#qrOut .meta code{display:block;background:#fff;padding:7px 9px;border-radius:6px;font-size:10.5px;margin-top:6px;border:1px solid #eee}
 #qrOut .meta button{margin-top:8px;padding:7px 12px;border-radius:7px;background:var(--black);color:#fff;font-weight:800;font-size:11px}
 
 /* NEW BANNER */
-.new-banner{position:fixed;top:16px;right:16px;background:var(--orange);color:#fff;padding:13px 20px;border-radius:12px;font-weight:800;font-size:13px;box-shadow:0 10px 30px rgba(255,100,45,.5);z-index:400;display:flex;align-items:center;gap:8px;cursor:pointer;animation:slideIn .3s ease;max-width:calc(100% - 32px)}
+.new-banner{position:fixed;top:16px;right:16px;background:var(--orange);color:#fff;padding:13px 20px;border-radius:12px;font-weight:800;font-size:13px;box-shadow:0 10px 30px rgba(255,100,45,.5);z-index:400;display:flex;align-items:center;gap:8px;cursor:pointer;animation:slideIn .3s ease}
 @keyframes slideIn{from{transform:translateX(400px);opacity:0}to{transform:translateX(0);opacity:1}}
 
 /* TOAST */
-.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:500;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:max-content;max-width:92vw}
-.toast{background:var(--black);color:#fff;padding:11px 18px;border-radius:10px;font-size:12.5px;font-weight:700;box-shadow:0 8px 25px rgba(0,0,0,.25);animation:toastIn .3s ease;display:flex;gap:8px;align-items:center}
-.toast.success{background:var(--green)}
-.toast.error{background:var(--red)}
-.toast.info{background:var(--blue)}
+.toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:500;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--black);color:#fff;padding:11px 18px;border-radius:10px;font-size:12.5px;font-weight:700;animation:toastIn .3s ease}
+.toast.success{background:var(--green)} .toast.error{background:var(--red)}
 @keyframes toastIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 
 /* ETA MODAL */
@@ -161,11 +157,10 @@ input,textarea{font:inherit}
 .mbody{padding:18px 20px}
 .mbody p{color:var(--gray);font-size:12.5px;margin-bottom:14px;line-height:1.5}
 .eta-opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-.eta-opt{padding:12px 6px;border-radius:9px;background:var(--cream);border:2px solid transparent;font-weight:800;font-size:13px;text-align:center;transition:.15s}
+.eta-opt{padding:12px 6px;border-radius:9px;background:var(--cream);border:2px solid transparent;font-weight:800;font-size:13px;text-align:center}
 .eta-opt:hover{background:#ffe9dd}
 .eta-opt.active{background:var(--orange);color:#fff;border-color:var(--orange-dark)}
 .mbody input[type=number]{width:100%;padding:11px 13px;border-radius:9px;border:1px solid #e9e0d8;background:#fdfaf7;font-size:14px;outline:none;margin-bottom:14px}
-.mbody input[type=number]:focus{border-color:var(--orange);background:#fff;box-shadow:0 0 0 3px rgba(255,100,45,.1)}
 .mfoot{padding:0 20px 18px}
 
 @media(max-width:600px){
@@ -179,14 +174,12 @@ input,textarea{font:inherit}
   .live{padding:7px 10px;font-size:10px}
   .brand h1{font-size:16px}
   .new-banner{top:10px;right:10px;left:10px;max-width:none;font-size:12px}
-  .qr-sec{padding:18px}
   #qrOut{flex-direction:column;text-align:center}
 }
 </style>
 </head>
 <body>
 
-<!-- LOGIN -->
 <div class="login-screen" id="loginScreen">
   <div class="login-card">
     <div class="login-logo">B</div>
@@ -197,26 +190,19 @@ input,textarea{font:inherit}
       <button type="submit" class="login-btn" id="loginBtn">🔓 Login</button>
       <div class="login-error" id="loginError"></div>
     </form>
-    <div class="login-hint">
-      Default PIN: <code>1234</code>
-    </div>
+    <div class="login-hint">Default PIN: <code>1234</code></div>
   </div>
 </div>
 
-<!-- DASHBOARD -->
 <div id="dashboard" hidden>
   <header class="hdr">
     <div class="brand">
       <div class="brand-i">B</div>
-      <div>
-        <h1>Bite<span>Bliss</span></h1>
-        <small>KITCHEN PANEL</small>
-      </div>
+      <div><h1>Bite<span>Bliss</span></h1><small>KITCHEN PANEL</small></div>
     </div>
     <div class="hdr-r">
       <div class="live" id="liveStatus"><div class="live-dot"></div><span>Live</span></div>
       <button class="h-btn" id="soundBtn">🔔 <span class="lbl">Sound</span></button>
-      <button class="h-btn" id="refreshBtn">🔄 <span class="lbl">Refresh</span></button>
       <button class="h-btn danger" id="logoutBtn">🚪 <span class="lbl">Logout</span></button>
     </div>
   </header>
@@ -233,19 +219,17 @@ input,textarea{font:inherit}
     <div class="filters" id="filters">
       <button class="fbtn active" data-f="active">⚡ Active <span class="cnt" id="cntActive">0</span></button>
       <button class="fbtn" data-f="Placed">🔔 New <span class="cnt" id="cntNew">0</span></button>
-      <button class="fbtn" data-f="Accepted">✅ Accepted</button>
       <button class="fbtn" data-f="Preparing">👨‍🍳 Preparing <span class="cnt" id="cntPrep">0</span></button>
       <button class="fbtn" data-f="Ready">🔔 Ready <span class="cnt" id="cntReady">0</span></button>
       <button class="fbtn" data-f="Served">📦 Served</button>
       <button class="fbtn" data-f="all">📋 All</button>
-      <button class="fbtn" id="clearBtn" style="margin-left:auto">🧹 Clear Served</button>
     </div>
 
     <div class="grid" id="grid"></div>
 
     <div class="qr-sec">
       <h3>🔳 Table QR Generator</h3>
-      <p>Table number daalo → QR generate karo → print karke table par chipka do. Customer scan karega → direct is table ka menu khulega.</p>
+      <p>Table number daalo → QR generate karo → print karke table par chipka do.</p>
       <div class="qr-controls">
         <input type="number" id="qrInp" min="1" placeholder="Table number e.g. 5">
         <button id="qrBtn">Generate QR</button>
@@ -255,13 +239,9 @@ input,textarea{font:inherit}
   </main>
 </div>
 
-<!-- ETA MODAL -->
 <div class="mbg" id="etaBg">
   <div class="modal">
-    <div class="mhdr">
-      <h3>Accept Order</h3>
-      <button data-close="etaBg">✕</button>
-    </div>
+    <div class="mhdr"><h3>Accept Order</h3><button data-close="etaBg">✕</button></div>
     <div class="mbody">
       <p>Estimated time select karo — customer ko live countdown dikhega.</p>
       <div class="eta-opts" id="etaOpts">
@@ -272,37 +252,42 @@ input,textarea{font:inherit}
       </div>
       <input type="number" id="etaCustom" min="1" max="120" placeholder="Custom minutes (optional)">
     </div>
-    <div class="mfoot">
-      <button class="abtn primary" style="width:100%;padding:13px;font-size:13px" id="confirmAccept">✅ Accept Order</button>
-    </div>
+    <div class="mfoot"><button class="abtn primary" style="width:100%;padding:13px;font-size:13px" id="confirmAccept">✅ Accept Order</button></div>
   </div>
 </div>
 
 <div class="toasts" id="toasts"></div>
 
-<script>
-(function(){
-'use strict';
+<!-- FIREBASE SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
+import { getFirestore, collection, onSnapshot, query, orderBy, doc, updateDoc, serverTimestamp, deleteDoc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
 
-/* ============ CONFIG ============ */
-// Yeh ID user ne di hai
-const BLOB_ID = '01a22cf5-a12a-7af6-8990-ea852b461a0f';
-const BLOB_URL = 'https://corsproxy.io/?https://jsonblob.com/api/jsonBlob/01a22cf5-a12a-7af6-8990-ea852b461a0f';
+const firebaseConfig = {
+  apiKey: "AIzaSyBGbtY1EX3qsejsGYkMz0QTOjOiUMvX9bQ",
+  authDomain: "bgm-game-fe986.firebaseapp.com",
+  projectId: "bgm-game-fe986",
+  storageBucket: "bgm-game-fe986.firebasestorage.app",
+  messagingSenderId: "889450841054",
+  appId: "1:889450841054:web:af94b3d547e60ed907d34f",
+  measurementId: "G-47T2G86F92"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
 const ADMIN_PIN = '1234';
-
 const STATUS_FLOW = ['Placed','Accepted','Preparing','Ready','Served'];
 
-/* ============ STATE ============ */
 let orders = [];
 let currentFilter = 'active';
 let soundOn = localStorage.getItem('bb_adminSound') !== 'off';
 let audioCtx = null;
-let pollTimer = null;
 let pendingAcceptOrderId = null;
 let pendingEta = 15;
 let lastNewCount = 0;
+let unsubOrders = null;
 
-/* ============ HELPERS ============ */
 const $ = id => document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(msg,type){
@@ -310,7 +295,7 @@ function toast(msg,type){
   el.className = 'toast '+(type||'');
   el.textContent = msg;
   $('toasts').appendChild(el);
-  setTimeout(()=>{el.style.transition='opacity .3s,transform .3s';el.style.opacity='0';el.style.transform='translateY(10px)';setTimeout(()=>el.remove(),320)},2300);
+  setTimeout(()=>{el.style.transition='opacity .3s';el.style.opacity='0';setTimeout(()=>el.remove(),320)},2300);
 }
 function timeAgo(ts){
   const s = Math.floor((Date.now()-ts)/1000);
@@ -319,58 +304,18 @@ function timeAgo(ts){
   if(m<60) return m+'m';
   return Math.floor(m/60)+'h';
 }
-function fmtTime(ts){
-  return new Date(ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
-}
-
-/* ============ BLOB API ============ */
-async function blobRead(){
-  const r = await fetch(BLOB_URL,{cache:'no-store'});
-  if(!r.ok) throw new Error('Read failed');
-  return await r.json();
-}
-async function blobWrite(data){
-  const r = await fetch(BLOB_URL,{
-    method:'PUT',
-    headers:{'Content-Type':'application/json','Accept':'application/json'},
-    body:JSON.stringify(data)
-  });
-  if(!r.ok) throw new Error('Write failed');
-  return true;
-}
-async function loadOrders(){
-  try{
-    const data = await blobRead();
-    return data.orders || [];
-  }catch{ return []; }
-}
-async function updateOrder(orderId, updates){
-  for(let i=0;i<3;i++){
-    try{
-      const data = await blobRead() || {orders:[]};
-      const list = data.orders || [];
-      const ord = list.find(o=>o.id===orderId);
-      if(!ord) throw new Error('Order not found');
-      Object.assign(ord, updates, {updatedAt: Date.now()});
-      await blobWrite({orders: list, updatedAt: Date.now()});
-      return true;
-    }catch(e){ console.warn('retry',i,e.message); await new Promise(r=>setTimeout(r,300)); }
-  }
-  return false;
-}
+function fmtTime(ts){ return new Date(ts).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}); }
 
 /* ============ SOUND ============ */
 function initAudio(){ if(audioCtx) return; try{audioCtx=new (window.AudioContext||window.webkitAudioContext)()}catch{} }
 function playBeep(){
   if(!soundOn) return;
-  initAudio();
-  if(!audioCtx) return;
+  initAudio(); if(!audioCtx) return;
   try{
     [0,0.15,0.3].forEach((d,i)=>{
       const o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.connect(g); g.connect(audioCtx.destination);
-      o.frequency.value = [880,1100,1320][i];
-      o.type='sine';
+      o.frequency.value = [880,1100,1320][i]; o.type='sine';
       const t = audioCtx.currentTime+d;
       g.gain.setValueAtTime(0.001,t);
       g.gain.exponentialRampToValueAtTime(0.3,t+0.02);
@@ -402,34 +347,36 @@ $('loginForm').addEventListener('submit', (e)=>{
     startDashboard();
   } else {
     $('loginError').textContent = '❌ Wrong PIN, try again';
-    $('pinInput').value = '';
-    $('pinInput').focus();
+    $('pinInput').value = ''; $('pinInput').focus();
   }
 });
 
 function logout(){
   sessionStorage.removeItem('bb_admin_ok');
+  if(unsubOrders) unsubOrders();
   location.reload();
 }
 
-/* ============ DASHBOARD ============ */
-async function startDashboard(){
+/* ============ DASHBOARD & LISTENER ============ */
+function startDashboard(){
   $('loginScreen').hidden = true;
   $('dashboard').hidden = false;
   document.title = 'BiteBliss | Kitchen Live';
-  await refresh();
-  startPolling();
-}
 
-function startPolling(){
-  if(pollTimer) return;
-  pollTimer = setInterval(refresh, 2500);
-}
-async function refresh(){
-  try{
-    const newOrders = await loadOrders();
+  const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
+  
+  unsubOrders = onSnapshot(q, (snapshot) => {
+    const newOrders = [];
+    snapshot.forEach(doc => {
+      const data = doc.data();
+      data.id = doc.id;
+      // Convert Firestore timestamp to milliseconds
+      if(data.createdAt) data.createdAt = data.createdAt.toMillis();
+      if(data.acceptedAt) data.acceptedAt = data.acceptedAt.toMillis();
+      newOrders.push(data);
+    });
+
     const newCount = newOrders.filter(o=>o.status==='Placed').length;
-
     if(lastNewCount > 0 && newCount > lastNewCount){
       playBeep();
       showNewBanner(newCount - lastNewCount);
@@ -441,10 +388,12 @@ async function refresh(){
     renderFilters();
     renderGrid();
     updateLiveStatus(true);
-  }catch(err){
+  }, (error) => {
+    console.error(error);
     updateLiveStatus(false);
-  }
+  });
 }
+
 function updateLiveStatus(ok){
   const el = $('liveStatus');
   if(ok){ el.classList.remove('offline'); el.querySelector('span').textContent='Live'; }
@@ -486,10 +435,7 @@ function renderCard(o){
   const nextLbl = {Preparing:'👨‍🍳 Start Cooking',Ready:'🔔 Mark Ready',Served:'✅ Mark Served'}[next] || '';
 
   const itemsHtml = o.items.map(i=>`<div class="r"><span>${esc(i.name)} × ${i.qty}</span><b>₹${i.price*i.qty}</b></div>`).join('');
-  const tChip = o.type==='Dine-in'
-    ? `<span class="tchip">🪑 T${esc(o.table)}</span>`
-    : `<span class="tchip ta">🥡 Takeaway</span>`;
-
+  const tChip = o.type==='Dine-in' ? `<span class="tchip">🪑 T${esc(o.table)}</span>` : `<span class="tchip ta">🥡 Takeaway</span>`;
   const cardClass = (o.status||'').toLowerCase();
 
   let etaInfo = '';
@@ -502,30 +448,14 @@ function renderCard(o){
   return `
     <div class="card ${cardClass}">
       <div class="ch">
-        <div>
-          <div class="cid">${esc(o.id)}</div>
-          <div class="ctime">${fmtTime(o.createdAt)} • ${timeAgo(o.createdAt)} ago</div>
-        </div>
+        <div><div class="cid">${esc(o.orderId)}</div><div class="ctime">${fmtTime(o.createdAt)} • ${timeAgo(o.createdAt)} ago</div></div>
         <span class="badge ${o.status}">${o.status.toUpperCase()}</span>
       </div>
-
-      <div class="cmeta">
-        <b>${esc(o.name)}</b>
-        ${o.phone?'• '+esc(o.phone):''}
-        • ${tChip}
-      </div>
-
+      <div class="cmeta"><b>${esc(o.name)}</b> ${o.phone?'• '+esc(o.phone):''} • ${tChip}</div>
       ${o.notes?`<div class="cnotes">📝 ${esc(o.notes)}</div>`:''}
-
       ${etaInfo}
-
       <div class="items">${itemsHtml}</div>
-
-      <div class="ctot">
-        <span>${o.itemCount} item${o.itemCount===1?'':'s'}</span>
-        <b>₹${o.total}</b>
-      </div>
-
+      <div class="ctot"><span>${o.itemCount} items</span><b>₹${o.total}</b></div>
       <div class="acts">
         ${o.status==='Placed' ? `<button class="abtn primary" data-id="${o.id}" data-action="accept">✅ Accept</button>` : ''}
         ${next && o.status!=='Placed' ? `<button class="abtn success" data-id="${o.id}" data-next="${next}">${nextLbl}</button>` : ''}
@@ -539,7 +469,6 @@ function renderCard(o){
 $('grid').addEventListener('click', async (e)=>{
   const btn = e.target.closest('button[data-id]');
   if(!btn) return;
-
   const id = btn.dataset.id;
 
   if(btn.dataset.action==='accept'){
@@ -553,14 +482,15 @@ $('grid').addEventListener('click', async (e)=>{
 
   if(btn.dataset.next){
     const status = btn.dataset.next;
-    const updates = { status };
+    const updates = { status, updatedAt: serverTimestamp() };
     if(status==='Preparing' && !orders.find(o=>o.id===id)?.acceptedAt){
-      updates.acceptedAt = Date.now();
+      updates.acceptedAt = serverTimestamp();
       updates.etaMinutes = 15;
     }
-    await updateOrder(id, updates);
-    await refresh();
-    toast(id+' → '+status, 'info');
+    try {
+      await updateDoc(doc(db, "orders", id), updates);
+      toast('Order updated → '+status, 'info');
+    } catch(err){ toast('Failed: '+err.message,'error'); }
   }
 });
 
@@ -568,30 +498,27 @@ $('grid').addEventListener('click', async (e)=>{
 document.querySelectorAll('.eta-opt').forEach(b=>{
   b.addEventListener('click', ()=>{
     document.querySelectorAll('.eta-opt').forEach(x=>x.classList.remove('active'));
-    b.classList.add('active');
-    pendingEta = Number(b.dataset.min);
-    $('etaCustom').value = '';
+    b.classList.add('active'); pendingEta = Number(b.dataset.min); $('etaCustom').value = '';
   });
 });
 $('etaCustom').addEventListener('input', ()=>{
   const v = Number($('etaCustom').value);
-  if(v>0){
-    document.querySelectorAll('.eta-opt').forEach(x=>x.classList.remove('active'));
-    pendingEta = v;
-  }
+  if(v>0){ document.querySelectorAll('.eta-opt').forEach(x=>x.classList.remove('active')); pendingEta = v; }
 });
 $('confirmAccept').addEventListener('click', async ()=>{
   const custom = Number($('etaCustom').value);
   const finalEta = custom > 0 ? custom : pendingEta;
-  await updateOrder(pendingAcceptOrderId, {
-    status: 'Accepted',
-    acceptedAt: Date.now(),
-    etaMinutes: finalEta
-  });
-  $('etaBg').classList.remove('show');
-  pendingAcceptOrderId = null;
-  await refresh();
-  toast('✅ Order accepted • ETA '+finalEta+' min', 'success');
+  try {
+    await updateDoc(doc(db, "orders", pendingAcceptOrderId), {
+      status: 'Accepted',
+      acceptedAt: serverTimestamp(),
+      etaMinutes: finalEta,
+      updatedAt: serverTimestamp()
+    });
+    $('etaBg').classList.remove('show');
+    pendingAcceptOrderId = null;
+    toast('✅ Order accepted • ETA '+finalEta+' min', 'success');
+  } catch(err){ toast('Failed: '+err.message,'error'); }
 });
 
 /* Modal close */
@@ -601,19 +528,9 @@ document.querySelectorAll('[data-close]').forEach(b=>{
 $('etaBg').addEventListener('click', e=>{ if(e.target===$('etaBg')) $('etaBg').classList.remove('show'); });
 
 /* Filters */
-$('filters').addEventListener('click', async (e)=>{
+$('filters').addEventListener('click', (e)=>{
   const btn = e.target.closest('button[data-f]');
   if(!btn) return;
-  if(btn.id==='clearBtn'){
-    if(!confirm('Clear all Served orders?')) return;
-    const remaining = orders.filter(o=>o.status!=='Served');
-    try{
-      await blobWrite({orders: remaining, updatedAt: Date.now()});
-      await refresh();
-      toast('Served cleared ✓','success');
-    }catch(err){ toast('Failed','error'); }
-    return;
-  }
   $('filters').querySelectorAll('.fbtn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
   currentFilter = btn.dataset.f;
@@ -622,7 +539,6 @@ $('filters').addEventListener('click', async (e)=>{
 
 /* Header buttons */
 $('soundBtn').addEventListener('click', toggleSound);
-$('refreshBtn').addEventListener('click', async ()=>{ await refresh(); toast('Refreshed','success'); });
 $('logoutBtn').addEventListener('click', ()=>{ if(confirm('Logout?')) logout(); });
 
 /* QR */
@@ -644,7 +560,6 @@ $('qrBtn').addEventListener('click', ()=>{
   toast('QR generated ✓','success');
 });
 
-/* New banner */
 function showNewBanner(count){
   const existing = document.querySelector('.new-banner');
   if(existing) existing.remove();
@@ -655,19 +570,6 @@ function showNewBanner(count){
   document.body.appendChild(el);
   setTimeout(()=>{ if(el.parentNode) el.remove(); }, 6000);
 }
-
-/* Keyboard */
-document.addEventListener('keydown', (e)=>{
-  if($('dashboard').hidden) return;
-  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
-  const shortcuts = {'1':'active','2':'Placed','3':'Accepted','4':'Preparing','5':'Ready','6':'Served','7':'all'};
-  if(shortcuts[e.key]){
-    const btn = $('filters').querySelector(`[data-f="${shortcuts[e.key]}"]`);
-    if(btn) btn.click();
-  }
-  if(e.key==='r'||e.key==='R') $('refreshBtn').click();
-  if(e.key==='m'||e.key==='M') toggleSound();
-});
 
 /* Init */
 function init(){
@@ -681,8 +583,6 @@ function init(){
 
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
 else init();
-
-})();
 </script>
 </body>
 </html>
