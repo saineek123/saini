@@ -261,11 +261,12 @@ input,textarea{font:inherit}
 <script type="module">
 // UPDATED SDK version to 10.12.2 for stability
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { initializeFirestore, collection, onSnapshot, query, orderBy, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getDatabase, ref, onValue, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBGbtY1EX3qsejsGYkMz0QTOjOiUMvX9bQ",
   authDomain: "bgm-game-fe986.firebaseapp.com",
+  databaseURL: "https://bgm-game-fe986-default-rtdb.firebaseio.com",
   projectId: "bgm-game-fe986",
   storageBucket: "bgm-game-fe986.firebasestorage.app",
   messagingSenderId: "889450841054",
@@ -276,11 +277,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 // CRITICAL FIX: Force long-polling and disable persistence to prevent timeout and ensure real-time sync
-const db = initializeFirestore(app, { 
-  experimentalForceLongPolling: true,
-  useFetchStreams: false,
-  persistence: false
-});
+const db = getDatabase(app);
 
 const ADMIN_PIN = '1234';
 const STATUS_FLOW = ['Placed','Accepted','Preparing','Ready','Served'];
@@ -369,18 +366,19 @@ function startDashboard(){
   $('dashboard').hidden = false;
   document.title = 'BiteBliss | Kitchen Live';
 
-  const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
-  
+  const ordersRef = ref(db, "orders");
+
   // Real-time listener for admin panel
-  unsubOrders = onSnapshot(q, (snapshot) => {
+  unsubOrders = onValue(ordersRef, (snapshot) => {
     const newOrders = [];
-    snapshot.forEach(doc => {
-      const data = doc.data();
-      data.id = doc.id;
-      if(data.createdAt) data.createdAt = data.createdAt.toMillis();
-      if(data.acceptedAt) data.acceptedAt = data.acceptedAt.toMillis();
+    snapshot.forEach(child => {
+      const data = child.val();
+      data.id = child.key;
+      data.createdAt = Number(data.createdAt || 0);
+      data.acceptedAt = data.acceptedAt == null ? null : Number(data.acceptedAt);
       newOrders.push(data);
     });
+    newOrders.sort((a,b) => b.createdAt - a.createdAt);
 
     const newCount = newOrders.filter(o=>o.status==='Placed').length;
     if(lastNewCount > 0 && newCount > lastNewCount){
@@ -494,7 +492,7 @@ $('grid').addEventListener('click', async (e)=>{
       updates.etaMinutes = 15;
     }
     try {
-      await updateDoc(doc(db, "orders", id), updates);
+      await update(ref(db, "orders/" + id), updates);
       toast('Order updated → '+status, 'info');
     } catch(err){ toast('Failed: '+err.message,'error'); }
   }
@@ -515,7 +513,7 @@ $('confirmAccept').addEventListener('click', async ()=>{
   const custom = Number($('etaCustom').value);
   const finalEta = custom > 0 ? custom : pendingEta;
   try {
-    await updateDoc(doc(db, "orders", pendingAcceptOrderId), {
+    await update(ref(db, "orders/" + pendingAcceptOrderId), {
       status: 'Accepted',
       acceptedAt: serverTimestamp(),
       etaMinutes: finalEta,
@@ -551,7 +549,7 @@ $('logoutBtn').addEventListener('click', ()=>{ if(confirm('Logout?')) logout(); 
 $('qrBtn').addEventListener('click', ()=>{
   const num = $('qrInp').value.trim();
   if(!num || Number(num)<1){ toast('Valid table number daalo','error'); return; }
-  const customerUrl = new URL('customer.html?table='+encodeURIComponent(num), location.href).toString();
+  const customerUrl = new URL('index.html?table='+encodeURIComponent(num), location.href).toString();
   const src = 'https://api.qrserver.com/v1/create-qr-code/?size=400x400&data='+encodeURIComponent(customerUrl);
 
   $('qrOut').innerHTML = `
