@@ -210,11 +210,12 @@ img{display:block;width:100%;object-fit:cover}
 <script type="module">
 // UPDATED SDK version to 10.12.2 for stability
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { initializeFirestore, collection, addDoc, doc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getDatabase, ref, push, set, onValue, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBGbtY1EX3qsejsGYkMz0QTOjOiUMvX9bQ",
   authDomain: "bgm-game-fe986.firebaseapp.com",
+  databaseURL: "https://bgm-game-fe986-default-rtdb.firebaseio.com",
   projectId: "bgm-game-fe986",
   storageBucket: "bgm-game-fe986.firebasestorage.app",
   messagingSenderId: "889450841054",
@@ -225,11 +226,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 
 // CRITICAL FIX: Force long-polling and disable persistence to prevent timeout and ensure real-time sync
-const db = initializeFirestore(app, { 
-  experimentalForceLongPolling: true,
-  useFetchStreams: false,
-  persistence: false
-});
+const db = getDatabase(app);
 
 /* ============ MENU ============ */
 const MENU = [
@@ -387,23 +384,24 @@ async function placeOrder(){
       setTimeout(() => reject(new Error("Connection Timeout: Firebase se connect nahi ho pa raha. Browser me AdBlocker/VPN band karein.")), 10000)
     );
 
-    const docRef = await Promise.race([
-      addDoc(collection(db, "orders"), orderData),
+    const orderRef = push(ref(db, "orders"));
+    await Promise.race([
+      set(orderRef, orderData),
       timeoutPromise
     ]);
     
-    console.log("Order successfully placed! ID:", docRef.id);
+    console.log("Order successfully placed! ID:", orderRef.key);
 
     saveJSON('bb_customer',{name,phone});
-    saveJSON('bb_activeOrder',docRef.id);
-    activeOrderId = docRef.id;
+    saveJSON('bb_activeOrder',orderRef.key);
+    activeOrderId = orderRef.key;
     lastOrderStatus = 'Placed';
 
     cart = []; saveJSON('bb_cart',cart); updateCart();
     $('notesInp').value = '';
     hideModal('checkoutBg');
 
-    listenToOrder(docRef.id);
+    listenToOrder(orderRef.key);
     
   }catch(err){
     console.error("ORDER ERROR:", err);
@@ -418,9 +416,9 @@ async function placeOrder(){
 function listenToOrder(docId){
   if(unsubOrder) unsubOrder();
   
-  unsubOrder = onSnapshot(doc(db, "orders", docId), (docSnap) => {
-    if(!docSnap.exists()) return;
-    const order = docSnap.data();
+  unsubOrder = onValue(ref(db, "orders/" + docId), (snapshot) => {
+    if(!snapshot.exists()) return;
+    const order = snapshot.val();
     order.id = docId;
     
     if(!$('successBg').classList.contains('show')){
@@ -461,7 +459,7 @@ function renderSuccessScreen(order){
   let etaHtml = '';
   if((order.status==='Accepted' || order.status==='Preparing') && order.acceptedAt && order.etaMinutes){
     etaHtml = `<div class="eta-box"><div class="lbl">Estimated Time</div><div class="time" id="etaTime">--:--</div><div class="sub">Ready in approx ${order.etaMinutes} min</div></div>`;
-    startCountdown(order.acceptedAt.toMillis(), order.etaMinutes);
+    startCountdown(Number(order.acceptedAt), order.etaMinutes);
   } else if(order.status==='Ready'){
     etaHtml = `<div class="eta-box" style="background:linear-gradient(135deg,#e8f9ee,#d4f0df)"><div class="lbl" style="color:#177a41">STATUS</div><div class="time" style="color:var(--green);font-size:24px">🔔 READY!</div></div>`;
   } else if(order.status==='Served'){
