@@ -258,10 +258,10 @@ input,textarea{font:inherit}
 
 <div class="toasts" id="toasts"></div>
 
-<!-- FIREBASE SDK -->
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-app.js";
-import { getFirestore, collection, onSnapshot, query, orderBy, doc, updateDoc, serverTimestamp, deleteDoc } from "https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore.js";
+// UPDATED SDK version to 10.12.2 for stability
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { initializeFirestore, collection, onSnapshot, query, orderBy, doc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBGbtY1EX3qsejsGYkMz0QTOjOiUMvX9bQ",
@@ -274,7 +274,13 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+
+// CRITICAL FIX: Force long-polling and disable persistence to prevent timeout and ensure real-time sync
+const db = initializeFirestore(app, { 
+  experimentalForceLongPolling: true,
+  useFetchStreams: false,
+  persistence: false
+});
 
 const ADMIN_PIN = '1234';
 const STATUS_FLOW = ['Placed','Accepted','Preparing','Ready','Served'];
@@ -365,12 +371,12 @@ function startDashboard(){
 
   const q = query(collection(db, "orders"), orderBy("createdAt", "desc"));
   
+  // Real-time listener for admin panel
   unsubOrders = onSnapshot(q, (snapshot) => {
     const newOrders = [];
     snapshot.forEach(doc => {
       const data = doc.data();
       data.id = doc.id;
-      // Convert Firestore timestamp to milliseconds
       if(data.createdAt) data.createdAt = data.createdAt.toMillis();
       if(data.acceptedAt) data.acceptedAt = data.acceptedAt.toMillis();
       newOrders.push(data);
