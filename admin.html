@@ -163,6 +163,7 @@ input,textarea{font:inherit}
 .mbody input[type=number]{width:100%;padding:11px 13px;border-radius:9px;border:1px solid #e9e0d8;background:#fdfaf7;font-size:14px;outline:none;margin-bottom:14px}
 .mfoot{padding:0 20px 18px}
 
+.menu-admin{background:#fff;border:1px solid #f0e9e2;border-radius:18px;padding:22px;margin-top:24px}.menu-admin h3{font-family:'Outfit',sans-serif;font-size:18px;margin-bottom:6px}.menu-admin p{color:var(--gray);font-size:12px;margin-bottom:14px}.menu-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}.menu-form input,.menu-form select{padding:11px 12px;border:1px solid #ede5dc;border-radius:9px;background:#fdfaf7;min-width:0}.menu-form button{padding:11px 16px;border-radius:9px;background:var(--orange);color:#fff;font-weight:800}.menu-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:14px}.menu-item{border:1px solid #eee5dc;border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center}.menu-item img{width:58px;height:58px;border-radius:9px;object-fit:cover}.menu-item .mi-info{flex:1;min-width:0}.menu-item small{display:block;color:var(--gray)}.menu-item button{padding:6px 9px;border-radius:7px;background:#fff0e8;color:var(--orange-dark);font-size:11px;font-weight:800;margin:2px}.pay-pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#fff3d6;color:#946500;font-size:10px;font-weight:800;margin:5px 4px 0 0}.pay-pill.paid{background:#e8f9ee;color:#177a41}.bill-btn{padding:8px 10px;border-radius:8px;background:#eaf2ff;color:#1a5fb4;font-size:11px;font-weight:800}
 @media(max-width:600px){
   .hdr{padding:12px 14px}
   .main{padding:16px 14px 40px}
@@ -236,6 +237,31 @@ input,textarea{font:inherit}
       </div>
       <div id="qrOut"></div>
     </div>
+
+    <section class="menu-admin">
+      <h3>🍔 Menu Manager</h3>
+      <p>Yahan se item add, edit ya delete karo. Changes customer menu par live dikhenge.</p>
+      <form id="menuForm" class="menu-form">
+        <input id="menuName" placeholder="Item name" maxlength="45" required>
+        <input id="menuPrice" type="number" min="1" max="50000" placeholder="Price ₹" required>
+        <input id="menuCat" placeholder="Category e.g. Burger" maxlength="25" required>
+        <input id="menuImg" type="url" placeholder="Image URL (optional)">
+        <input id="menuDesc" placeholder="Short description" maxlength="100">
+        <select id="menuVeg"><option value="true">Veg</option><option value="false">Non-Veg</option></select>
+        <button type="submit" id="menuSaveBtn">＋ Add Item</button>
+        <button type="button" id="menuCancelEdit" style="background:#eee;color:#333" hidden>Cancel Edit</button>
+      </form>
+      <div class="menu-list" id="menuList"><p>Loading menu...</p></div>
+    </section>
+
+    <section class="menu-admin">
+      <h3>💳 Bill & Payment Settings</h3>
+      <p>UPI ID save karo. UPI payments customer ke app se honge; payment verify karke hi admin Paid mark kare.</p>
+      <form id="paymentSettingsForm" class="menu-form">
+        <input id="upiIdInput" placeholder="yourname@upi" maxlength="100">
+        <button type="submit">Save UPI ID</button>
+      </form>
+    </section>
   </main>
 </div>
 
@@ -261,7 +287,7 @@ input,textarea{font:inherit}
 <script type="module">
 // UPDATED SDK version to 10.12.2 for stability
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getDatabase, ref, onValue, update, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, onValue, update, serverTimestamp, push, set, remove } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBGbtY1EX3qsejsGYkMz0QTOjOiUMvX9bQ",
@@ -290,6 +316,8 @@ let pendingAcceptOrderId = null;
 let pendingEta = 15;
 let lastNewCount = 0;
 let unsubOrders = null;
+let menuItems = [];
+let editingMenuId = null;
 
 const $ = id => document.getElementById(id);
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -360,12 +388,40 @@ function logout(){
   location.reload();
 }
 
+
+/* ============ MENU MANAGEMENT ============ */
+function listenMenu(){
+  onValue(ref(db,'menu'), snap=>{
+    menuItems=[]; if(snap.exists()) snap.forEach(ch=>menuItems.push({id:ch.key,...ch.val()}));
+    renderMenuAdmin();
+  }, err=>toast('Menu load error: '+err.message,'error'));
+  onValue(ref(db,'settings/payment/upiId'), snap=>{ $('upiIdInput').value=snap.val()||''; });
+}
+function renderMenuAdmin(){
+  const box=$('menuList'); if(!menuItems.length){box.innerHTML='<p>No menu items yet. Add your first item above.</p>';return;}
+  box.innerHTML=menuItems.map(m=>`<div class="menu-item"><img src="${esc(m.img||'https://placehold.co/100x100?text=Food')}" alt=""><div class="mi-info"><b>${esc(m.name)}</b><small>${esc(m.cat||'Other')} • ₹${Number(m.price)||0} • ${m.veg===false?'Non-Veg':'Veg'}</small></div><div><button data-menu-edit="${m.id}">Edit</button><button data-menu-delete="${m.id}">Delete</button></div></div>`).join('');
+}
+$('menuForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const name=$('menuName').value.trim(),price=Number($('menuPrice').value),cat=$('menuCat').value.trim();
+  if(!name||!cat||!Number.isFinite(price)||price<=0){toast('Name, category aur valid price bharo','error');return;}
+  const data={name,price,cat,desc:$('menuDesc').value.trim(),img:$('menuImg').value.trim()||'https://placehold.co/600x400?text=BiteBliss',veg:$('menuVeg').value==='true',active:true,updatedAt:Date.now()};
+  try{if(editingMenuId) await update(ref(db,'menu/'+editingMenuId),data); else {const n=push(ref(db,'menu')); await set(n,{...data,createdAt:Date.now()});} $('menuForm').reset();editingMenuId=null;$('menuSaveBtn').textContent='＋ Add Item';$('menuCancelEdit').hidden=true;toast('Menu saved ✓','success');}catch(err){toast('Save failed: '+err.message,'error');}
+});
+$('menuList').addEventListener('click',async e=>{
+  const edit=e.target.closest('[data-menu-edit]'),del=e.target.closest('[data-menu-delete]');
+  if(edit){const m=menuItems.find(x=>x.id===edit.dataset.menuEdit);if(!m)return;editingMenuId=m.id;$('menuName').value=m.name||'';$('menuPrice').value=m.price||'';$('menuCat').value=m.cat||'';$('menuImg').value=m.img||'';$('menuDesc').value=m.desc||'';$('menuVeg').value=m.veg===false?'false':'true';$('menuSaveBtn').textContent='Save Changes';$('menuCancelEdit').hidden=false;window.scrollTo({top:$('menuForm').getBoundingClientRect().top+scrollY-100,behavior:'smooth'});}
+  if(del&&confirm('Is menu item ko delete karein?')){try{await remove(ref(db,'menu/'+del.dataset.menuDelete));toast('Item deleted','success');}catch(err){toast(err.message,'error');}}
+});
+$('menuCancelEdit').addEventListener('click',()=>{editingMenuId=null;$('menuForm').reset();$('menuSaveBtn').textContent='＋ Add Item';$('menuCancelEdit').hidden=true;});
+$('paymentSettingsForm').addEventListener('submit',async e=>{e.preventDefault();const v=$('upiIdInput').value.trim();try{await set(ref(db,'settings/payment/upiId'),v);toast('UPI ID saved ✓','success');}catch(err){toast('Save failed: '+err.message,'error');}});
+
 /* ============ DASHBOARD & LISTENER ============ */
 function startDashboard(){
   $('loginScreen').hidden = true;
   $('dashboard').hidden = false;
   document.title = 'BiteBliss | Kitchen Live';
 
+  listenMenu();
   const ordersRef = ref(db, "orders");
 
   // Real-time listener for admin panel
@@ -457,10 +513,13 @@ function renderCard(o){
       </div>
       <div class="cmeta"><b>${esc(o.name)}</b> ${o.phone?'• '+esc(o.phone):''} • ${tChip}</div>
       ${o.notes?`<div class="cnotes">📝 ${esc(o.notes)}</div>`:''}
+      <div><span class="pay-pill ${o.paymentStatus==='Paid'?'paid':''}">${esc(o.paymentMethod||'Cash')} • ${esc(o.paymentStatus||'Pay at Counter')}</span></div>
       ${etaInfo}
       <div class="items">${itemsHtml}</div>
       <div class="ctot"><span>${o.itemCount} items</span><b>₹${o.total}</b></div>
       <div class="acts">
+        <button class="bill-btn" data-bill="${o.id}">🧾 Print Bill</button>
+        ${o.paymentStatus!=='Paid' ? `<button class="abtn success" data-paid="${o.id}">✓ Mark Paid</button>`:''}
         ${o.status==='Placed' ? `<button class="abtn primary" data-id="${o.id}" data-action="accept">✅ Accept</button>` : ''}
         ${next && o.status!=='Placed' ? `<button class="abtn success" data-id="${o.id}" data-next="${next}">${nextLbl}</button>` : ''}
         ${o.status!=='Served' && o.status!=='Cancelled' ? `<button class="abtn danger" data-id="${o.id}" data-next="Cancelled">Cancel</button>` : ''}
@@ -475,6 +534,8 @@ $('grid').addEventListener('click', async (e)=>{
   if(!btn) return;
   const id = btn.dataset.id;
 
+  if(btn.dataset.bill){ const o=orders.find(x=>x.id===btn.dataset.bill); if(o) printBill(o); return; }
+  if(btn.dataset.paid){ try{await update(ref(db,'orders/'+id),{paymentStatus:'Paid',paidAt:serverTimestamp(),updatedAt:serverTimestamp()});toast('Payment marked Paid','success');}catch(err){toast(err.message,'error');} return; }
   if(btn.dataset.action==='accept'){
     pendingAcceptOrderId = id;
     pendingEta = 15;
@@ -497,6 +558,12 @@ $('grid').addEventListener('click', async (e)=>{
     } catch(err){ toast('Failed: '+err.message,'error'); }
   }
 });
+
+function printBill(o){
+ const rows=(o.items||[]).map(i=>`<tr><td>${esc(i.name)} × ${i.qty}</td><td>₹${Number(i.price)*Number(i.qty)}</td></tr>`).join('');
+ const w=window.open('','_blank','width=420,height=650'); if(!w){toast('Pop-up allow karein','error');return;}
+ w.document.write(`<!doctype html><html><head><title>Bill ${esc(o.orderId)}</title><style>body{font:14px Arial;padding:22px;color:#222}h2{text-align:center;margin:0}p{text-align:center;color:#666}table{width:100%;border-collapse:collapse;margin:20px 0}td{padding:9px 0;border-bottom:1px dashed #ccc}td:last-child{text-align:right}h3{display:flex;justify-content:space-between;border-top:2px solid #222;padding-top:12px}.muted{color:#666;font-size:12px}</style></head><body><h2>BiteBliss</h2><p>Customer Bill / Receipt</p><hr><b>Order:</b> ${esc(o.orderId)}<br><b>Name:</b> ${esc(o.name)}<br><b>Time:</b> ${fmtTime(o.createdAt)}<br><b>Type:</b> ${esc(o.type||'')} ${o.table?' • Table '+esc(o.table):''}<table>${rows}</table><h3><span>Total</span><span>₹${Number(o.total)||0}</span></h3><p class="muted">Payment: ${esc(o.paymentMethod||'Cash')} • ${esc(o.paymentStatus||'Pay at Counter')}</p><p>Thank you! Visit again.</p><script>window.onload=()=>window.print()<\/script></body></html>`); w.document.close();
+}
 
 /* ETA Modal */
 document.querySelectorAll('.eta-opt').forEach(b=>{
